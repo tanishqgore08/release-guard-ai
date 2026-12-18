@@ -1,0 +1,23 @@
+{
+  "name": "release-guard-ai",
+  "version": "1.0.0",
+  "description": "Release Guard AI - Deployment readiness scorer, Bitbucket PR/CI auditor, Confluence release notes generator, and Rovo Release Guard agent for Atlassian Forge.",
+  "main": "src/index.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "lint": "eslint src/**/*"
+  },
+  "dependencies": {
+    "@forge/api": "^6.4.1",
+    "@forge/bridge": "^5.10.0",
+    "@forge/react": "^11.8.2",
+    "@forge/resolver": "^1.7.1",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^4.6.0"
+  }
+}

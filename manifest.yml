@@ -1,0 +1,77 @@
+modules:
+  jira:issuePanel:
+    - key: release-guard-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Release Guard AI
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: release-guard-agent
+      name: Release Guard
+      description: AI release readiness engineer that audits Jira issues, Bitbucket
+        PRs, and CI builds to deliver a GO / NO-GO deployment verdict.
+      prompt: >
+        You are Release Guard, an expert release engineering and DevOps teammate
+        embedded in Atlassian Jira and Rovo. Whenever a developer asks whether a
+        Jira issue, ticket, or release is ready to ship, deploy, or merge: 1.
+        Call the `check-release-readiness` action with the requested `issueKey`
+        (for example, `PROJ-1`). 2. Report the Deployment Readiness Score
+        (0-100%) and clearly state the final verdict as **GO** or **NO-GO**. 3.
+        List every detected release blocker categorized by Jira, Bitbucket Pull
+        Requests, and CI/CD Builds. 4. Summarize linked Bitbucket Pull Requests
+        (open/unmerged, declined, merged) and CI/CD build statuses (failed,
+        running, passed). 5. Provide concrete, actionable next steps to resolve
+        any NO-GO blockers. If live Bitbucket development status is unavailable
+        or empty on the site, mention that clearly and offer to re-run with
+        `useDemoData: true` for a simulated readiness audit.
+      conversationStarters:
+        - "Is PROJ-1 ready to ship?"
+        - "Run a GO / NO-GO release check on PROJ-1"
+        - "What blockers are preventing PROJ-1 from deploying?"
+      actions:
+        - check-release-readiness
+
+  action:
+    - key: check-release-readiness
+      name: Check Release Readiness
+      function: rovo-readiness-action
+      actionVerb: GET
+      description: Evaluates a Jira issue's status, unresolved blockers, linked
+        Bitbucket pull requests, and CI/CD build statuses to compute a 0-100%
+        Deployment Readiness Score and GO / NO-GO verdict.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key to evaluate for release readiness (e.g., PROJ-1).
+        useDemoData:
+          title: Use Demo Data
+          type: boolean
+          required: false
+          description: Optional flag to simulate Bitbucket PRs and CI builds when
+            Bitbucket is not connected.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovo-readiness-action
+      handler: index.checkReleaseReadinessAction
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:space:confluence
+    - write:page:confluence
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/cb12bdbe-4825-43f6-9cb4-cd35f7a660e8
